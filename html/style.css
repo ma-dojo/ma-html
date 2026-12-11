@@ -1,0 +1,15 @@
+body {
+    background-color: #ffdead;
+}
+a {
+    color: Green;
+}
+a:visited {
+    color: Black;
+}
+a:hover {
+    color: Red;
+}
+address {
+    text-align: right;
+}
