@@ -19,15 +19,109 @@
     text-align: right;
   }
 </style>
-<title>間s Homepage</title>
+<title>間 - TL;DR</title>
 </head>
 <body>
-<h1>間 - an introduction </h1>
+<h1>間 - How to setup your own world and identity safely and quickly</h1>
 <hr>
-<p>This page gives you an introduction and a primer for using 間. It'll be quick but we <strong>need</strong> a little technical introduction to happen first. Hacker's need to hack, but first they <a href="https://jargon-file.org/archive/jargon-2.1.1.dos.txt">RTFM</a>. Ya'll <strong>need</strong> to understand the following. It's about who trust and how <strong>Not To Trust Anyone&trade;</strong>.</p>
+<h2>IPFS</h2>
+Download <a href="http://docs.ipfs.tech.ipns.localhost:8080/install/ipfs-desktop/">IPFS Desktop</a>, start it and leave it running. That's all there is to it.
+IPFS is where your data is stored. Ma doesn't store any data files on your computer. The rest of the files and data structures - your world - is stored in IPFS where it's shared globally with other participants.
+<h2>間 - the trusted runtime</h2>
+<p>Running ma locally means you can trust it. Your identity, which we will generate below, is safe here. Your keys are only stored locally and safely.</p>
+<p>Obviously you need to <a href="https://github.com/bahner/rust-ma-runtime/releases/">download ma</a>. Rename it to just <code>ma</code> or <code>ma.exe</code>. You can also just start it, but you want to start it with a special command the first time. This is because ma comes completely empty by default, so you need to add what's called a root-cid. A cid is a link to data in IPFS. So the first time you need to run it and specify a root-cid. This cid points to a seed file, which is built on <a href="https://github.com/bahner/lambda-ma/blob/main/lambda-ma.template.yaml">this template</a>.</p>
+<pre>
+ma --gen-headless-config --root-cid bafyreicqxssfbphyqrjjo4pu3gcz5lujwhlahjfzf3ehubhjjldiwqdzg4
+ma
+</pre>
+<p>NB! As soon as you start ma will start to modify the contents. This means that the root-cid keeps changing. So don't use the same root-cid again unless you want to completely reset your server. The root-cid is written to your config file, so it will pick up where it left, if you stop or restart the server.</p>
+<p>NB! If you're system requires you to allow ma to reach the network, now's the time to fix this.</p>
+<h2>Operator</h2>
+<p>Now we should start the <a href="http://127.0.0.1:5003/operator">operator</a>. It's a little program to get you going. It has the <a href="https://github.com/bahner/zscheme">programming language - zscheme</a>, an editor and a cool panicbutton. It's what you can you to travel around 間. Notice how it runs on your computer, not someone elses.</p>
 
-<p>間 is layered. The <a href="https://github.com/w3c/did-extensions/blob/main/methods/ma.json">did:ma protocol</a> is a what's called a transport layer. You needn't worry about that at all. We've got you covered. What it's meant for is to sent messages from a to b without expecting an answer. B knows how a was, but a doesn't know if b got the message. That's the story. This is called <a href="https://arxiv.org/pdf/1008.1459v35">The Actor Model</a>. It has no trademark yet.. Why tell you this, if you needn't think about it? Because you need to know that it works for you underneath. This is about getting people - you - to think a little and try to hack a little. In a fun - 100% legal sense.</p>
-<p>Built on top of <em>did:ma</em> is lambda-ma. That is a virtual world. Think <em>The Matrix</em>, <em>Ready, Player One.</em> and <a href="https://en.wikipedia.org/wiki/LambdaMOO">lambda-core</a>. 
+<h2>DID - your identity</h2>
+<h3>The nick</h3>
+Now you need to reate your identity. On the frontpage of the <a href="http://localhost:5003/operator">operator</a> click new identity. Depending on your language settings the wording may differ. Choose a nickname. You will change this as often as you like easily, so no need to overthink it.
+<h3>The password</h3>
+Now this is really important. The password complexity requirement is just that it's long. This is to make you 100% aware that this password is your only protection of your identity. I can't stress this enough - <strong>you must have a good password</strong> for your own protection.
+<h2>zscheme</h2>
+<p>You need a programming language. You don't have to understand it, but you need it. You can change it and write your own - and you're encouraged to do so, but there is none to begin with. Think f this like in the the matrix where <a href="https://www.youtube.com/watch?v=SRs8DgV1cDE">Neo is filled with knowledge</a>. This is exactly what this is. Only this is the boring stuff I'm afraid. You have to learn kung fu yourself.</p>
+<p>NB! The .z.* files are not encrypted when stored. They are public and meant to be public, so don't write any passwords or anything in here. Also trust no one to give you zscheme code like I do here. The code could read your secrets and post it to someone else. There's no hand holding here. Be careful. Trust no one!</p>
+<pre>
+;;; Except me. This is <a href="https://github.com/bahner/zscheme/tree/main/lib">the current zscheme made from these files</a> rolled up into one big file. You can do it your self if you like. If you have a modern browser you can <a href="http://bafkreia44b2244wzifoeqkdphw6wmr64chc36jlj4fnd2rne7ga4o4h2xu.ipfs.localhost:8080/">inspect the code</a>.
+.z.scheme!eval /ipfs/bafkreia4to2mppqervcdxy6ntrejpqfkeywyshn7vweuuwhevq7ew2timq
+</pre>
+<h2>Claim your world</h2>
+<p>Now your world is running in the background, but with no owner. At this point you should claim it. As you maybe noticed ma is running on port 5003, as you can see in the address field of your browser. Now you should claim it. This can only be done with local ma's like yours and it can only be done once.</p>
+<pre>
+.ma: claim 5003
+</pre>
+<p>You secrets and your config is stored under <code>.my</code>. Now you have an alias for ma. ma is your world. Your runtime. Ping it to check that it's up. This might take a few seconds the first time.</p>
+<h2>.ma</h2>
+Now you <em>must</em> publish your identity. This takes a couple of minutes the first time. This is the same as a save function, so you should type it ever so often:
+<pre>
+.ma
+;;; Wait until you get a 間 back. This means you're connected.
+間
+</pre>
+You're now a proper actor yourself and anyone can send message to you.
+<h2>aliases</h2>
+DIDs are long and imposiible to remember. This is why aliases are so important. You can list the by typing:
+<pre>
+;;; This is a list of your aliases
+.my.aliases
+
+;;; These are the contents. Notice the "." at the end.
+.my.aliases.
+</pre>
+<p>You can send a message to an alias, simply by prefixing it with an @, eg @ma sends a message to ma, @ma:ping pings @ma.</p>
+<p>You can alias any did or did-url. An aliases can point to a h00man, an agent, a room, a runtime. Use them. You'll thank me.</p>
+
+<h2>Entering 間</h2>
+<p>Now you're ready to actually enter the virtual reality of 間. We will now log in, connect duckie to the world and dig a tunnel to a common meeting place.</p>
+<p>NB! You should type these commands by hand. It's a way to get a gist of how operator works</p>
+<pre>
+;;; Enter the local ma's entry concourse.
+.enter @ma#concourse
+
+;;; claim the room, not the world
+@(here?):claim
+
+;;; claim duckie as your pet
+@ma#duckie:claim
+
+;;; tell duckie to come into the world here.
+@ma#duckie:set-parent (here?)
+
+;;; Duckie will now start to behave. Give duckie a name and nick name.
+;;; The following 2 commands doesn't yield a reply. Ensure they've worked by typing <code>look</code> afterwards.
+name @ma#duckie as My Duckie
+nick @ma#duckie as Lucky
+look
+look lucky
+
+;;; Give your duckie an alias.
+.my.aliases.Lucky: (resolve-one 'lucky)
+
+;;; Tell duckie to quack
+@Lucky:quack
+
+;;; You can run these commands again and use your own names of course.
+;;; Maybe you wan to change what duckie's behaviour?
+@Lucky:behaviour!edit
+
+
+;;; Dig a tunnel from your world to a common meeting place:
+.my.aliases.Square: did:ma:k51qzi5uqu5dijzr42flyxr7ca6oehdtxw21nkvc52eqgfkoz0pidprxvsbdyc#concourse
+dig tunnel to @Square
+go tunnel
+</pre>
+<h2>You're good</h2>
+<p>
+    With this tiny tutorial and primer read you have everything you need in order to create things yourself.
+    The default runtime uses actor which understands ma-scheme, but createing your own in <a href="https://extism.org">extism</p>a> is the next step.
+</p>
+
 <address><a href="https://web.archive.org/web/20260416083450/mailto:lars.bahner@gmail.com?subject=From%20homepage">
 Lars Bahner &lt;lars.bahner@gmail.com&gt;</a></address>
 </body>
