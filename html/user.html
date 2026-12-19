@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<title>間 - Player's Guide</title>
+</head>
+<body>
+<h1>間 - Player's Guide</h1>
+<hr>
+<p>This guide covers playing in a lambda-ma world from
+<a href="index.html#operator">operator</a> with the standard zscheme avatar
+library loaded. Once you are in a room, type these commands bare &mdash; no
+leading dot or <code>@</code>. Type <code>help</code> for the built-in command
+list, or <code>help &lt;name&gt;</code> to ask something in the room for its own
+usage.</p>
+
+<h2>Getting into a room</h2>
+<p>First enter a world with the operator command <code>.enter</code>. The room
+you are in is then your focus; bare commands go to your avatar and the current
+room.</p>
+<pre>
+;;; Enter the entry concourse of the runtime aliased as @ma
+.enter @ma#concourse
+
+;;; Or let the runtime tell you where its start room is
+@ma#root:enter
+</pre>
+<p>A leading colon sends a method straight to the current room, for example
+<code>:look</code>, <code>:say Hello</code>, or <code>:prop name Hall</code>.
+Commands without a colon are the player vocabulary below.</p>
+
+<h2>Looking around</h2>
+<table>
+<thead>
+<tr><th>Command</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>look</code></td><td>Show the current room: description, exits, people, and things.</td></tr>
+<tr><td><code>look &lt;name&gt;</code></td><td>Examine something visible here or in your inventory.</td></tr>
+<tr><td><code>exits?</code></td><td>List the room's named exits.</td></tr>
+<tr><td><code>who?</code></td><td>List the people here.</td></tr>
+<tr><td><code>occupants?</code></td><td>List everyone present, people and agents alike.</td></tr>
+<tr><td><code>things?</code></td><td>List the things and containers here.</td></tr>
+<tr><td><code>here?</code></td><td>Show the current room's full DID-URL.</td></tr>
+<tr><td><code>inv</code></td><td>Show what you are holding and what your equipped inventory holds.</td></tr>
+<tr><td><code>did? &lt;name...&gt;</code></td><td>Resolve a visible name to its full DID-URL for direct RPC.</td></tr>
+<tr><td><code>help</code></td><td>Show the player command list.</td></tr>
+<tr><td><code>help &lt;name&gt;</code></td><td>Ask that actor for its own help.</td></tr>
+</tbody>
+</table>
+
+<h2>Walking around</h2>
+<table>
+<thead>
+<tr><th>Command</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>go &lt;direction...&gt;</code></td><td>Walk through a named exit, for example <code>go north</code>.</td></tr>
+<tr><td><code>delve &lt;direction...&gt;</code></td><td>Look through an exit at its destination without moving.</td></tr>
+<tr><td><code>dig &lt;direction&gt; [to &lt;name...&gt;] [back &lt;direction&gt;]</code></td><td>Dig a passage and, unless <code>to</code> names an existing room, a new room.</td></tr>
+<tr><td><code>dig &lt;passage-did-url&gt; &lt;name...&gt;</code></td><td>Rename this room's local exit for an existing passage.</td></tr>
+<tr><td><code>fill &lt;direction...&gt;</code></td><td>Remove an exit from this room.</td></tr>
+<tr><td><code>lock &lt;target...&gt; [with &lt;secret&gt;]</code></td><td>Lock a container or passage you own.</td></tr>
+<tr><td><code>unlock &lt;target...&gt; [with &lt;secret&gt;]</code></td><td>Unlock as owner, or with the lock secret.</td></tr>
+<tr><td><code>leave</code></td><td>Leave the current room.</td></tr>
+<tr><td><code>enter &lt;target&gt; &lt;nick&gt;</code></td><td>Enter a room directly by full address.</td></tr>
+</tbody>
+</table>
+<p>An exit is matched by its local name. A word from the name is enough when it
+is unique, so <code>go rope</code> can select an exit named <code>hanging
+rope</code>; ambiguity is reported before anything is sent. Each walk is a
+signed request through the passage, and only your latest walk is followed.</p>
+<p>A newly dug room starts under construction: only its owner may enter until it
+is made public or given a redirect. Standing in the room you built, open it
+with <code>:prop public true</code> or set a <code>redirect</code> prop.</p>
+<pre>
+;;; Dig a two-way passage named "down" here and "up" in the new room
+dig down to "Top of a very large tree" back up
+
+;;; Dig a one-way passage into an existing room
+dig north to did:ma:&lt;runtime&gt;#library
+</pre>
+
+<h2>Talking and acting</h2>
+<table>
+<thead>
+<tr><th>Command</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>say &lt;text&gt;</code></td><td>Say something aloud to everyone in the room.</td></tr>
+<tr><td><code>emote &lt;text&gt;</code></td><td>Perform an action, for example <code>emote waves</code>.</td></tr>
+<tr><td><code>tell &lt;target...&gt; to &lt;verb&gt; [args...]</code></td><td>Ask an actor to perform a verb, for example <code>tell Lucky to quack</code>.</td></tr>
+<tr><td><code>name &lt;target...&gt; as &lt;name...&gt;</code></td><td>Set the name property.</td></tr>
+<tr><td><code>nick &lt;target...&gt; as &lt;nick...&gt;</code></td><td>Set the nick property.</td></tr>
+<tr><td><code>describe &lt;target...&gt; as &lt;text...&gt;</code></td><td>Set the description property.</td></tr>
+<tr><td><code>prop &lt;target&gt; &lt;key&gt; [value...]</code></td><td>Set a named property on any actor.</td></tr>
+<tr><td><code>narrate &lt;text&gt;</code></td><td>Have the room describe a scene (owner, scheduler, or trigger).</td></tr>
+</tbody>
+</table>
+
+<h2>Things, containers, and inventory</h2>
+<p>You hold one item in your hand. You may also equip one container as your
+inventory; it stays with you and holds further items. The counted commands
+(<code>take</code>, <code>put</code>, <code>drop</code>, <code>give</code>,
+<code>recycle</code>) take a leading positive count and act on up to that many
+matching objects.</p>
+<table>
+<thead>
+<tr><th>Command</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>take &lt;count&gt; &lt;item...&gt; [from &lt;container...&gt;|here]</code></td><td>Pick up items from the room or a container. Drops your held item first.</td></tr>
+<tr><td><code>take-from &lt;count&gt; &lt;container|here&gt; &lt;item...&gt;</code></td><td>The same, with the source written before the item.</td></tr>
+<tr><td><code>drop</code></td><td>Drop what you are holding.</td></tr>
+<tr><td><code>drop &lt;count&gt; &lt;item...&gt; [from &lt;container...&gt;|here]</code></td><td>Drop named items from your hand, inventory, or a container.</td></tr>
+<tr><td><code>put &lt;count&gt; &lt;item...&gt; [from &lt;container...&gt;|here] in &lt;container...&gt;</code></td><td>Put items into a container.</td></tr>
+<tr><td><code>equip &lt;container...&gt; [from &lt;container...&gt;]</code></td><td>Carry a container as your equipped inventory.</td></tr>
+<tr><td><code>keep [&lt;item&gt;]</code></td><td>Put the held item into your equipped inventory container.</td></tr>
+<tr><td><code>unequip [&lt;inventory&gt;]</code></td><td>Take the equipped container back into your hand.</td></tr>
+<tr><td><code>find &lt;did&gt;</code></td><td>Take a hidden object by DID if it is here, on you, or in your inventory.</td></tr>
+<tr><td><code>forge &lt;kind&gt; named &lt;name...&gt;</code></td><td>Create a new thing held by you, for example <code>forge thing named Brass Lamp</code>.</td></tr>
+<tr><td><code>recycle &lt;count&gt; &lt;object...&gt; [in &lt;container...&gt;]</code></td><td>Destroy owned things, agents, or containers.</td></tr>
+<tr><td><code>inv</code></td><td>Show your hand and inventory contents.</td></tr>
+</tbody>
+</table>
+<p><code>here</code> in a <code>from</code> slot names the current room, so
+<code>take 1 lamp from here</code> and <code>put 1 lamp from here in chest</code>
+work as written.</p>
+
+<h2>Ownership, locks, and building</h2>
+<table>
+<thead>
+<tr><th>Command</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>claim &lt;name&gt; [secret]</code></td><td>Claim an unowned object, or accept a recovery-secret offer.</td></tr>
+<tr><td><code>owner &lt;name&gt;</code></td><td>Show who owns something.</td></tr>
+<tr><td><code>give &lt;count&gt; &lt;object...&gt; [from &lt;container...&gt;|here] to &lt;person...&gt;</code></td><td>Offer ownership to another person here.</td></tr>
+<tr><td><code>remove &lt;child...&gt;</code></td><td>As room owner, repair a stale room child.</td></tr>
+<tr><td><code>roll-call [&lt;target...&gt;] [begin [secs]|end]</code></td><td>Recount a node's children; silence removes the absent.</td></tr>
+<tr><td><code>start-here</code></td><td>Trigger the current room to re-announce itself to its children.</td></tr>
+</tbody>
+</table>
+<div class="note">
+<p><strong>Giving is an offer, not a transfer.</strong> The giver sets a
+one-time secret and sends the recipient an inbox message beginning
+<code>claim &lt;object-did-url&gt; &lt;secret&gt;</code>. Ownership changes only
+when the recipient runs that claim. A recipient must be another person present
+in the room; you cannot give something to yourself.</p>
+<p><strong>Locks are global.</strong> One passage means one lock for everyone.
+The owner may lock or unlock; a traveller with the secret may
+<code>unlock &lt;target&gt; with &lt;secret&gt;</code>, which opens it for
+everyone. A locked passage refuses the walk and leaves you in the room you
+started in.</p>
+</div>
+
+<h2>Names and command syntax</h2>
+<ul>
+<li>Names and descriptions may contain several words and need no quotes when
+they sit between the command's hard keywords: <code>as</code>, <code>to</code>,
+<code>in</code>, <code>from</code>, <code>with</code>, <code>named</code>, and
+<code>back</code>. For example, <code>name golden duckie as The Golden
+Duckie</code>.</li>
+<li>Matching is case-insensitive and whole-word. Every word you type must appear
+as a word in the actor's name, nick, or description. A unique match is used;
+several matches are listed with their addresses so you can be more specific.</li>
+<li>A full DID or DID-URL always names exactly one object and skips the name
+resolver.</li>
+<li>Names are resolved against what is visible here, the room's exits, and your
+hand and inventory. Exits are matched by their local name only.</li>
+<li>An unrecognised word is sent as a verb to the current room when it has no
+arguments, or to the named object here when one matches.</li>
+<li>Direct room methods use a leading colon, such as
+<code>:look</code>, <code>:say &lt;text&gt;</code>,
+<code>:prop &lt;key&gt; [value]</code>, <code>:claim</code>, and
+<code>:dig ...</code>.</li>
+</ul>
+
+<h2>Example session</h2>
+<pre>
+.enter @ma#concourse
+
+look
+who?
+exits?
+
+say Hello everyone!
+emote waves
+
+take 1 duckie
+look duckie
+nick duckie as Lucky
+name duckie as Lucky
+
+give 1 Lucky to Alice
+
+;;; After a dig your avatar walks the new direction itself
+dig north to "Old Library" back south
+:prop name Old Library
+:prop public true
+look
+go south
+</pre>
+
+<p>See also the <a href="index.html">setup guide</a> for creating an identity
+and connecting a runtime, and the <a href="https://github.com/bahner/zscheme">
+zscheme</a> repository for extending the avatar library itself.</p>
+
+<address><a href="mailto:lars.bahner@gmail.com">Lars Bahner &lt;lars.bahner@gmail.com&gt;</a></address>
+</body>
+</html>
