@@ -1,0 +1,1 @@
+Godot 4.x. Copy the entire ma_godot folder into your project root (res://). Open ma_ninja.tscn or assign ma_ninja.tres to AnimatedSprite2D. Nearest filtering. 32x32 cells; rows north/east/south/west; columns 0-3 idle, 4-7 walk. Idle includes foot tap and blink. Godot runtime not tested.
